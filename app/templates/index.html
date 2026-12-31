@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Upload lab reports</h1>
+  <p>Upload one or more PDF lab reports (lipid, metabolic, CBC). Results from all files are combined.</p>
+  <form method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data">
+    <label>Lab report PDFs
+      <input type="file" name="reports" accept="application/pdf" multiple required>
+    </label>
+    <fieldset>
+      <legend>Optional measurements (improve the risk assessment)</legend>
+      <div class="grid">
+        <label>Sex
+          <select name="sex">
+            <option value="">Not given</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </label>
+        <label>Smoker
+          <select name="smoker">
+            <option value="">Not given</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </label>
+        <label>HbA1c (%) <input name="hba1c" inputmode="decimal" placeholder="e.g. 5.8"></label>
+        <label>Waist (cm) <input name="waist_cm" inputmode="decimal" placeholder="e.g. 95"></label>
+        <label>Systolic BP (mmHg) <input name="sbp" inputmode="decimal" placeholder="e.g. 128"></label>
+        <label>Diastolic BP (mmHg) <input name="dbp" inputmode="decimal" placeholder="e.g. 82"></label>
+      </div>
+    </fieldset>
+    <button type="submit">Analyze reports</button>
+  </form>
+  <p class="muted">Maximum {{ max_mb }} MB per upload.</p>
+</section>
+
+{% if analyses %}
+<section class="card">
+  <h2>Previous analyses</h2>
+  <ul class="list">
+    {% for a in analyses %}
+      <li>
+        <a href="{{ url_for('analysis', analysis_id=a.id) }}">{{ a.created[:10] }}</a>
+        <span class="muted">{{ a.files|join(', ') }}</span>
+        <span class="muted">Top risk: {{ a.top_risk }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
